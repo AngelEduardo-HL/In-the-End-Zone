@@ -2,60 +2,72 @@ using UnityEngine;
 
 public class MagicBox : MonoBehaviour
 {
-    public PlayerWeaponController playerWeaponController; // Referencia al controlador de armas del jugador
-    public float interactionDistance = 3f; // Distancia a la que el jugador puede interactuar con la caja mágica
-    public int cost = 920; // Costo en puntos para obtener un arma aleatoria
-
+    [Header("Referencias")]
+    public PlayerWeaponController playerWeaponController; // Si está vacío, se busca en Start()
     private PlayerStats playerStats;
+
+    [Header("Uso")]
+    public float interactionDistance = 3f; // Distancia para interactuar
+    public int cost = 920;                  // Costo en puntos para usar la caja
+
+    [Header("Bonificación de munición")]
+    [Tooltip("Cantidad mínima y máxima de munición que se agrega al arma ACTIVA")]
+    public int ammoMin = 30;
+    public int ammoMax = 240;
 
     void Start()
     {
-        playerStats = FindObjectOfType<PlayerStats>();
         if (playerWeaponController == null)
-        {
             playerWeaponController = FindObjectOfType<PlayerWeaponController>();
-        }
+
+        playerStats = FindObjectOfType<PlayerStats>();
+
+        if (playerWeaponController == null)
+            Debug.LogWarning("[MagicBox] No se encontró PlayerWeaponController en la escena.");
+        if (playerStats == null)
+            Debug.LogWarning("[MagicBox] No se encontró PlayerStats en la escena.");
     }
 
     void Update()
     {
-        if (playerStats != null && playerWeaponController != null)
-        {
-            float distanceToPlayer = Vector3.Distance(transform.position, playerStats.transform.position);
+        if (playerWeaponController == null || playerStats == null) return;
 
-            // Verifica si el jugador está cerca y presiona la tecla F para interactuar
-            if (distanceToPlayer <= interactionDistance && Input.GetKeyDown(KeyCode.F))
-            {
+        // Interacción simple: si el jugador está cerca y presiona 'F'
+        Transform player = playerWeaponController.transform;
+        if (Vector3.Distance(transform.position, player.position) <= interactionDistance)
+        {
+            if (Input.GetKeyDown(KeyCode.F))
                 TryUseMagicBox();
-            }
         }
     }
 
     private void TryUseMagicBox()
     {
-        // Verifica si el jugador tiene suficientes puntos
-        if (playerStats.points >= cost)
-        {
-            // Reduce los puntos del jugador
-            playerStats.UsePoints(cost);
-
-            // Otorga un arma aleatoria al jugador
-            GiveRandomWeapon();
-
-            Debug.Log("Arma aleatoria obtenida de la Magic Box!");
-        }
-        else
+        if (playerStats.points < cost)
         {
             Debug.Log("No tienes suficientes puntos para usar la Magic Box.");
+            return;
         }
+
+        // Cobra
+        playerStats.points -= cost;
+
+        // Recompensa: solo munición al arma ACTIVA
+        GiveAmmoToActiveWeapon();
     }
 
-    private void GiveRandomWeapon()
+    private void GiveAmmoToActiveWeapon()
     {
-        // Escoge una de las armas disponibles aleatoriamente
-        WeaponController randomWeapon = playerWeaponController.startingWeapons[Random.Range(0, playerWeaponController.startingWeapons.Count)];
+        var active = playerWeaponController.GetActiveWeapon();
+        if (active == null)
+        {
+            Debug.Log("[MagicBox] No hay arma activa para bonificar munición.");
+            return;
+        }
 
-        // Añadir el arma al arsenal del jugador
-        playerWeaponController.AddWeapon(randomWeapon);
+        int bonus = Random.Range(ammoMin, ammoMax + 1);
+        active.totalAmmo += bonus;
+
+        Debug.Log($"[MagicBox] Bonus de munición: +{bonus} para {active.weaponType}. TotalAmmo ahora: {active.totalAmmo}");
     }
 }

@@ -437,7 +437,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Llega a ronda 15 para ganar!! o eri gei?
+  m_text: 'Llega a ronda 15 para ganar!! Necsitaras 920 puntos para abrir la caja
+    y recibir municion aleatroria
+
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9feab22d11191f749ae4fda4b4432be1, type: 2}
   m_sharedMaterial: {fileID: -7227456262500925061, guid: 9feab22d11191f749ae4fda4b4432be1, type: 2}
@@ -464,7 +467,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 33.05
+  m_fontSize: 22.25
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
